@@ -175,6 +175,7 @@ public class WorkerService {
             this(name, 1);
         }
 
+        @SuppressWarnings({"deprecation", "removal"})
         DaemonThreadFactory(String name, int firstThreadNum) {
             threadNumber.set(firstThreadNum);
             SecurityManager s = System.getSecurityManager();

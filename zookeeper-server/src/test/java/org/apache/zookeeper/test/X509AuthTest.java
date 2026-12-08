@@ -147,10 +147,12 @@ public class X509AuthTest extends ZKTestCase {
             return null;
         }
         @Override
+        @SuppressWarnings("deprecation")
         public Principal getIssuerDN() {
             return null;
         }
         @Override
+        @SuppressWarnings("deprecation")
         public Principal getSubjectDN() {
             return null;
         }

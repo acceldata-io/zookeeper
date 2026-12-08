@@ -171,6 +171,7 @@ public class QuorumSSLTest extends QuorumPeerTestBase {
     private Date certEndTime;
 
     @BeforeEach
+    @SuppressWarnings("deprecation")
     public void setup() throws Exception {
         quorumX509Util = new QuorumX509Util();
         ClientBase.setupTestEnv();

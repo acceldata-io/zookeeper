@@ -19,13 +19,14 @@
 package org.apache.zookeeper.server.controller;
 
 import java.io.IOException;
+import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.zookeeper.server.ExitCode;
 import org.apache.zookeeper.util.ServiceUtils;
-import org.eclipse.jetty.server.Request;
+import org.eclipse.jetty.ee8.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee8.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.server.handler.AbstractHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,7 +49,10 @@ public class CommandListener {
 
             server = new Server(port);
             LOG.info("CommandListener server host: {} with port: {}", host, port);
-            server.setHandler(new CommandHandler());
+            ServletContextHandler context = new ServletContextHandler();
+            context.setContextPath("/");
+            context.addServlet(new ServletHolder(new CommandServlet()), "/*");
+            server.setHandler(context);
             server.start();
         } catch (Exception ex) {
             LOG.error("Failed to instantiate CommandListener.", ex);
@@ -67,10 +71,11 @@ public class CommandListener {
         }
     }
 
-    private class CommandHandler extends AbstractHandler {
+    private class CommandServlet extends HttpServlet {
+        private static final long serialVersionUID = 1L;
+
         @Override
-        public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response)
-                throws IOException {
+        protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
             // Extract command string from request path. Remove leading '/'.
             String commandStr = request.getPathInfo().substring(1);
             int responseCode;
@@ -79,7 +84,6 @@ public class CommandListener {
             try {
                 ControlCommand command = ControlCommand.parseUri(commandStr);
                 controller.processCommand(command);
-                baseRequest.setHandled(true);
                 responseCode = HttpServletResponse.SC_OK;
             } catch (IllegalArgumentException ex) {
                 LOG.error("Bad argument or command", ex);

@@ -23,6 +23,7 @@ package org.apache.zookeeper.server.admin;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadPendingException;
 import java.nio.channels.WritePendingException;
@@ -39,12 +40,26 @@ public class ReadAheadEndpoint implements EndPoint {
     private IOException pendingException = null;
 
     @Override
-    public InetSocketAddress getLocalAddress() {
-        return endPoint.getLocalAddress();
+    public SocketAddress getLocalSocketAddress() {
+        return endPoint.getLocalSocketAddress();
     }
     @Override
+    public SocketAddress getRemoteSocketAddress() {
+        return endPoint.getRemoteSocketAddress();
+    }
+    /**
+     * @return the local address when it is an {@link InetSocketAddress}
+     */
+    public InetSocketAddress getLocalAddress() {
+        SocketAddress address = getLocalSocketAddress();
+        return address instanceof InetSocketAddress ? (InetSocketAddress) address : null;
+    }
+    /**
+     * @return the remote address when it is an {@link InetSocketAddress}
+     */
     public InetSocketAddress getRemoteAddress() {
-        return endPoint.getRemoteAddress();
+        SocketAddress address = getRemoteSocketAddress();
+        return address instanceof InetSocketAddress ? (InetSocketAddress) address : null;
     }
     @Override
     public boolean isOpen() {
@@ -71,6 +86,14 @@ public class ReadAheadEndpoint implements EndPoint {
         endPoint.close();
     }
     @Override
+    public void close(Throwable cause) {
+        endPoint.close(cause);
+    }
+    @Override
+    public Callback cancelWrite(Throwable cause) {
+        return endPoint.cancelWrite(cause);
+    }
+    @Override
     public Object getTransport() {
         return endPoint.getTransport();
     }
@@ -87,12 +110,8 @@ public class ReadAheadEndpoint implements EndPoint {
         endPoint.onOpen();
     }
     @Override
-    public void onClose() {
-        endPoint.onClose();
-    }
-    @Override
-    public boolean isOptimizedForDirectBuffers() {
-        return endPoint.isOptimizedForDirectBuffers();
+    public void onClose(Throwable cause) {
+        endPoint.onClose(cause);
     }
     @Override
     public boolean isFillInterested() {
