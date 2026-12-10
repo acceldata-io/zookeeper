@@ -342,6 +342,7 @@ public class QuorumCnxManager {
     // we always use the Connection Executor during connection initiation (to handle connection
     // timeouts), and optionally use it during receiving connections (as the Quorum SASL authentication
     // can take extra time)
+    @SuppressWarnings({"deprecation", "removal"})
     private void initializeConnectionExecutor(final long mySid, final int quorumCnxnThreadsSize) {
         final AtomicInteger threadIndex = new AtomicInteger(1);
         SecurityManager s = System.getSecurityManager();
